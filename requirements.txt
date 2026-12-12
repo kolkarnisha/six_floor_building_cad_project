@@ -1,0 +1,37 @@
+# ---- Requested packages -------------------------------------------------
+pyautocad; sys_platform == "win32"   # COM bridge, only exists on Windows + AutoCAD
+ezdxf
+numpy
+pandas
+matplotlib
+shapely
+scipy
+fastapi
+uvicorn
+sqlalchemy
+pymysql
+python-multipart
+jinja2
+vtk
+pyvista
+open3d
+trimesh
+meshio
+pillow
+pydantic
+python-dotenv
+requests
+websockets
+orjson
+python-jose
+passlib
+bcrypt==4.0.1        # passlib 1.7.x is not compatible with bcrypt>=4.1
+loguru
+pytest
+ifcopenshell
+pyglet
+
+# ---- Additional packages the code needs (not in the original list) -------
+opencv-python-headless   # image processing: walls / rooms / doors / windows
+mapbox-earcut            # polygon triangulation for trimesh extrusions
+httpx                    # required by FastAPI's TestClient (tests)

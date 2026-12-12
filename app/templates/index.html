@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ app_name }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-page="app">
+<div class="shell">
+  <nav class="rail" aria-label="Workflow">
+    <div class="brand">Building CAD Generator<small>Ground + 5 floors &middot; mm</small></div>
+    <a class="nav" href="#dashboard" data-nav="dashboard"><span>1</span>Dashboard</a>
+    <a class="nav" href="#upload" data-nav="upload"><span>2</span>Upload plan</a>
+    <a class="nav" href="#cad" data-nav="cad"><span>3</span>Generate CAD</a>
+    <a class="nav" href="#dxf" data-nav="dxf"><span>4</span>Generate DXF</a>
+    <a class="nav" href="#model3d" data-nav="model3d"><span>5</span>Generate 3D</a>
+    <a class="nav" href="/preview" id="nav-preview"><span>6</span>Preview</a>
+    <a class="nav" href="#downloads" data-nav="downloads"><span>7</span>Download center</a>
+    <div class="spacer"></div>
+    <button class="theme" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+  </nav>
+
+  <main>
+    <!-- 1 DASHBOARD -->
+    <section class="page" id="page-dashboard">
+      <div class="head">
+        <h1>Six-floor residential block</h1>
+        <p>Set the dimensions, then generate the drawings, DXF files and 3D model. The sketch on the right redraws as you type.</p>
+      </div>
+      <div class="cols">
+        <form class="sheet" id="dims-form" autocomplete="off">
+          <h2>Dimensions <span class="unit">(millimetres)</span></h2>
+          <label>Project name<input type="text" name="project_name" value="Six Floor Residential Building" maxlength="160"></label>
+          <fieldset><legend>Building</legend><div class="grid2">
+            <label>Length<input type="number" name="length" value="30000" step="100" min="10000"></label>
+            <label>Breadth<input type="number" name="breadth" value="18000" step="100" min="8000"></label>
+            <label>Floors (ground + upper)<input type="number" name="floors" value="6" min="2" max="12"></label>
+            <label>Floor height<input type="number" name="floor_height" value="3050" step="10"></label>
+            <label>Roof parapet height<input type="number" name="roof_height" value="1000" step="50"></label>
+            <label>Corridor width<input type="number" name="corridor_width" value="3000" step="50"></label>
+          </div></fieldset>
+          <fieldset><legend>Walls and openings</legend><div class="grid2">
+            <label>Outer wall<input type="number" name="outer_wall" value="230" step="5"></label>
+            <label>Inner wall<input type="number" name="inner_wall" value="115" step="5"></label>
+            <label>Main entrance<input type="number" name="entrance_width" value="2000" step="50"></label>
+            <label>Balcony depth<input type="number" name="balcony_depth" value="1500" step="50"></label>
+          </div></fieldset>
+          <fieldset><legend>Core</legend><div class="grid2">
+            <label>Staircase width<input type="number" name="stair_width" value="3000" step="50"></label>
+            <label>Staircase depth<input type="number" name="stair_depth" value="5000" step="50"></label>
+            <label>Lift width<input type="number" name="lift_width" value="2000" step="50"></label>
+            <label>Lift depth<input type="number" name="lift_depth" value="2000" step="50"></label>
+          </div></fieldset>
+          <fieldset><legend>Site</legend><div class="grid2">
+            <label>Front setback<input type="number" name="setback_front" value="10000" step="100"></label>
+            <label>Rear setback<input type="number" name="setback_rear" value="3000" step="100"></label>
+            <label>Side setback<input type="number" name="setback_side" value="3000" step="100"></label>
+            <label>Parking bays<input type="number" name="parking_bays" value="6" min="0" max="20"></label>
+          </div></fieldset>
+          <div class="row">
+            <button class="btn" type="button" id="btn-all">Generate everything</button>
+            <button class="btn ghost" type="button" id="btn-reset">Reset to brief</button>
+          </div>
+          <div id="form-msg" role="status"></div>
+        </form>
+
+        <div>
+          <div class="sheet">
+            <h2>Live sketch</h2>
+            <div class="schem" id="schematic" aria-label="Schematic elevation and plan"></div>
+            <div class="titleblock" id="titleblock"></div>
+          </div>
+          <div class="sheet">
+            <h2>Current project</h2>
+            <div id="project-summary"><p>No project yet. Generate something to create one.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 UPLOAD -->
+    <section class="page" id="page-upload">
+      <div class="head"><h1>Upload plan</h1>
+        <p>Add a floor-plan image or an AutoCAD reference image. Walls, doors and windows are detected and converted to CAD lines, scaled to the length and breadth from the dashboard.</p></div>
+      <div class="sheet">
+        <div class="cols" style="grid-template-columns:1fr 1fr">
+          <div>
+            <h3>Floor-plan image</h3>
+            <div class="drop" data-type="floor_plan" tabindex="0" role="button" aria-label="Upload floor plan image">
+              <strong>Drop a floor plan here</strong>or click to choose &middot; PNG, JPG, WEBP, BMP, TIFF
+              <input class="sr" type="file" accept="image/*">
+            </div>
+          </div>
+          <div>
+            <h3>AutoCAD reference image</h3>
+            <div class="drop" data-type="autocad_reference" tabindex="0" role="button" aria-label="Upload AutoCAD reference image">
+              <strong>Drop a CAD screenshot here</strong>or click to choose
+              <input class="sr" type="file" accept="image/*">
+            </div>
+          </div>
+        </div>
+        <div id="upload-msg" role="status"></div>
+        <div class="previews" id="upload-previews"></div>
+        <div class="row"><label style="margin:0"><input type="checkbox" id="use-detected"> Use the detected floor plan instead of the generated layout</label></div>
+        <p class="unit">Detection is a best-effort heuristic for clean, orthogonal drawings. Check the overlay, then correct the DXF in CAD where needed.</p>
+      </div>
+    </section>
+
+    <!-- 3 CAD -->
+    <section class="page" id="page-cad">
+      <div class="head"><h1>Generate CAD</h1>
+        <p>2D drawings from the current dimensions: site layout, ground and typical floor plans, four elevations and the A-A section.</p></div>
+      <div class="sheet">
+        <div class="row">
+          <button class="btn" type="button" data-run="plans">Site and floor plans</button>
+          <button class="btn" type="button" data-run="elevations">Elevations and section</button>
+        </div>
+        <div class="gallery" id="gallery-cad"></div>
+      </div>
+    </section>
+
+    <!-- 4 DXF -->
+    <section class="page" id="page-dxf">
+      <div class="head"><h1>Generate DXF</h1>
+        <p>One combined <code>building.dxf</code> with every sheet, an AutoCAD&nbsp;2010 compatible copy, and a separate DXF per sheet.</p></div>
+      <div class="sheet">
+        <div class="row"><button class="btn" type="button" data-run="dxf">Generate DXF</button>
+          <a class="btn ghost" href="#" id="dl-dxf">Download building.dxf</a>
+          <a class="btn ghost" href="#" id="dl-dxf2010">Download AutoCAD 2010 DXF</a></div>
+        <div class="gallery one" id="gallery-dxf"></div>
+        <h3 style="margin-top:18px">Sheets</h3><div id="dxf-sheets"></div>
+      </div>
+    </section>
+
+    <!-- 5 3D -->
+    <section class="page" id="page-model3d">
+      <div class="head"><h1>Generate 3D</h1>
+        <p>Walls with openings, slabs, columns, balconies, stair and lift, roof, parking and site. Exported as OBJ, STL and GLB.</p></div>
+      <div class="sheet">
+        <div class="row"><button class="btn" type="button" data-run="3d">Generate 3D model</button>
+          <a class="btn ghost" href="#" id="dl-obj">OBJ</a><a class="btn ghost" href="#" id="dl-stl">STL</a><a class="btn ghost" href="#" id="dl-glb">GLB</a></div>
+        <div id="viewer"><div class="hint">Drag to orbit &middot; scroll to zoom &middot; right-drag to pan</div></div>
+        <div id="viewer-msg"></div>
+        <div class="gallery" id="gallery-3d" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- 7 DOWNLOADS -->
+    <section class="page" id="page-downloads">
+      <div class="head"><h1>Download center</h1><p>Every generated file for the current project.</p></div>
+      <div class="sheet">
+        <div class="row"><a class="btn" href="#" id="dl-zip">Download complete ZIP</a>
+          <button class="btn ghost" type="button" data-run="all">Regenerate everything</button></div>
+        <div id="file-table"><p>Nothing generated yet.</p></div>
+      </div>
+      <div class="sheet"><h3>Recent projects</h3><div id="project-list"></div></div>
+    </section>
+  </main>
+</div>
+
+<div id="progress" role="status" aria-live="polite"><div class="bar"><div class="fill"></div></div><div class="msg"><span class="text"></span><span class="pct"></span></div></div>
+<div id="lightbox" role="dialog" aria-label="Image preview"><img alt=""></div>
+<script type="module" src="/static/js/main.js"></script>
+</body></html>

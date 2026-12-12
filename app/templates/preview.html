@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview - {{ app_name }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body data-page="preview" data-project="{{ project_id }}">
+<div class="shell">
+  <nav class="rail" aria-label="Workflow">
+    <div class="brand">Building CAD Generator<small>Preview</small></div>
+    <a class="nav" href="/#dashboard"><span>1</span>Dashboard</a>
+    <a class="nav" href="/#upload"><span>2</span>Upload plan</a>
+    <a class="nav" href="/#cad"><span>3</span>Generate CAD</a>
+    <a class="nav" href="/#dxf"><span>4</span>Generate DXF</a>
+    <a class="nav" href="/#model3d"><span>5</span>Generate 3D</a>
+    <a class="nav active" href="/preview"><span>6</span>Preview</a>
+    <a class="nav" href="/#downloads"><span>7</span>Download center</a>
+    <div class="spacer"></div>
+    <button class="theme" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+  </nav>
+  <main>
+    <section class="page active" id="page-preview">
+      <div class="head"><h1>Preview</h1>
+        <p id="pv-sub">Floor plans, elevations, section, DXF and the 3D model of the latest project.</p></div>
+      <div class="row"><label style="margin:0">Project <select id="pv-project"></select></label></div>
+      <div class="tabs" id="pv-tabs" role="tablist"></div>
+      <div id="pv-body"></div>
+    </section>
+  </main>
+</div>
+<div id="lightbox" role="dialog" aria-label="Image preview"><img alt=""></div>
+<script type="module" src="/static/js/main.js"></script>
+</body></html>
