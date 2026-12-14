@@ -91,9 +91,9 @@ class BuildingParams:
 # DXF layers.  aci = AutoCAD colour index, color = colour used in PNG renders.
 # --------------------------------------------------------------------------
 LAYERS: dict[str, dict] = {
-    "WALL-OUTER":  dict(aci=7,  color="#1b1f27", lw=1.4, ls="-"),
+    "WALL-OUTER":  dict(aci=7,  color="#383f4d", lw=1.4, ls="-"),
     "WALL-INNER":  dict(aci=8,  color="#4a5160", lw=1.0, ls="-"),
-    "DOORS":       dict(aci=3,  color="#1f8a4c", lw=0.9, ls="-"),
+    "DOORS":       dict(aci=3,  color="#7be01d", lw=0.9, ls="-"),
     "WINDOWS":     dict(aci=4,  color="#1a8fb5", lw=0.9, ls="-"),
     "STAIRS":      dict(aci=6,  color="#8a3fa8", lw=0.8, ls="-"),
     "LIFT":        dict(aci=5,  color="#2250c8", lw=0.9, ls="-"),
